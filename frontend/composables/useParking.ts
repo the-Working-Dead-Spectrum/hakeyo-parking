@@ -1,4 +1,70 @@
-import type { Vehicle as PrismaVehicle, VehicleStatus as PrismaVehicleStatus, Ticket as PrismaTicket, Payment as PrismaPayment, User as PrismaUser, Setting as PrismaSetting } from '@prisma/client';
+// Types locaux (miroir des modèles Prisma côté backend)
+type PrismaVehicleStatus = 'PARKED' | 'EXITED';
+type PrismaPaymentMethod = 'CASH' | 'MOBILE_MONEY' | 'CARD' | 'OTHER';
+type PrismaTicketStatus = 'PENDING' | 'PAID' | 'CANCELLED';
+type PrismaUserRole = 'ADMIN' | 'SUPERVISOR' | 'AGENT';
+
+interface PrismaVehicle {
+  id: string;
+  plate: string;
+  type: string;
+  status: PrismaVehicleStatus;
+  entryTime: Date | string;
+  exitTime: Date | string | null;
+  durationHours: number | null;
+  amount: number | null;
+  driverPhone: string | null;
+  agentName?: string | null;
+  ticketId?: string | null;
+}
+
+interface PrismaTicket {
+  id: string;
+  number: string;
+  vehicleId: string;
+  vehiclePlate: string;
+  vehicleType: string;
+  entryTime: Date | string;
+  exitTime: Date | string;
+  durationHours: number;
+  amount: number;
+  status: PrismaTicketStatus;
+  isParked?: boolean;
+  payments?: PrismaPayment[];
+  paymentMethod?: PrismaPaymentMethod | null;
+  agentName?: string | null;
+}
+
+interface PrismaPayment {
+  id: string;
+  number: string;
+  ticketId: string;
+  method: PrismaPaymentMethod;
+  amount: number;
+  status: string;
+  reference: string | null;
+  paidAt: Date | string;
+  createdAt: Date | string;
+  ticket?: { vehiclePlate?: string } | null;
+}
+
+interface PrismaUser {
+  id: string;
+  email: string;
+  name: string;
+  role: PrismaUserRole;
+  isActive: boolean;
+}
+
+interface PrismaSetting {
+  id: string;
+  ratePer24h: number;
+  currency: string;
+  timezone: string;
+  parkingName: string;
+  smsEnabled: boolean;
+  smsProvider: string;
+}
 import { useApi, ApiRequestError } from './useApi';
 
 export type PaymentMode = 'Espèces' | 'Orange Money' | 'Wave' | 'MTN Money' | 'Moov Money';
