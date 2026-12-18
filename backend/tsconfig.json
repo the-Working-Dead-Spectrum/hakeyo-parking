@@ -12,6 +12,7 @@
     "sourceMap": true,
     "strictPropertyInitialization": false,
     "noEmit": false,
+    "skipLibCheck": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
