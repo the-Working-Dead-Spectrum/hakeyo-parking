@@ -2,7 +2,7 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-RUN apk add --no-cache python3 make g++
+RUN apk add --no-cache python3 make g++ openssl1.1-compat
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY backend/package.json ./backend/package.json
@@ -24,7 +24,7 @@ FROM node:20-alpine AS runner
 
 WORKDIR /app/backend
 
-RUN apk add --no-cache dumb-init
+RUN apk add --no-cache dumb-init openssl1.1-compat
 
 COPY --from=builder /app/node_modules /app/node_modules
 COPY --from=builder /app/backend/node_modules /app/backend/node_modules
