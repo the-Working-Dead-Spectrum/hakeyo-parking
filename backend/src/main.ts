@@ -52,7 +52,7 @@ async function bootstrap() {
     }
   });
 
-  const port = configService.get<number>('PORT') || 3001;
+  const port = configService.get<number>('PORT') ?? parseInt(process.env.PORT ?? '3001', 10);
   await app.listen(port);
   console.log(`🚀 Backend running on http://localhost:${port}`);
   console.log(`📚 Swagger docs at http://localhost:${port}/api/docs`);
