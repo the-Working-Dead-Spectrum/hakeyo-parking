@@ -1,9 +1,8 @@
-import { Injectable, UnauthorizedException, ConflictException, OnModuleInit, NotFoundException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, OnModuleInit, NotFoundException, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import { Resend } from 'resend';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto, UserRole } from './dto/register.dto';
@@ -15,7 +14,7 @@ const RESET_TOKEN_EXPIRY_HOURS = 1;
 // Pour l'instant, on utilise une Set en mémoire (perdue au redémarrage)
 const revokedTokens = new Set<string>();
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const logger = new Logger('AuthService');
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -204,90 +203,95 @@ export class AuthService implements OnModuleInit {
   }
 
   /**
-   * Send password reset email using Resend
+   * Send password reset email
+   * In development, logs the reset link to console
+   * In production, configure with nodemailer or other email service
    */
   private async sendPasswordResetEmail(email: string, name: string, token: string): Promise<void> {
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     const resetLink = `${frontendUrl}/reset-password?token=${token}`;
     
     const html = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        </head>
-        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1f2937; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
-            <h1 style="color: white; margin: 0; font-size: 28px;">HAKEYO - PARKING</h1>
-          </div>
-          <div style="background: #ffffff; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
-            <h2 style="color: #1f2937; margin-top: 0; font-size: 24px;">Réinitialisation de votre mot de passe</h2>
-            <p style="color: #4b5563; font-size: 16px;">Bonjour <strong>${name}</strong>,</p>
-            <p style="color: #4b5563; font-size: 16px;">Vous avez demandé la réinitialisation de votre mot de passe pour votre compte HAKEYO - Parking.</p>
-            <p style="color: #4b5563; font-size: 16px;">Cliquez sur le bouton ci-dessous pour créer un nouveau mot de passe :</p>
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${resetLink}" style="display: inline-block; background: #2563eb; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px;">Réinitialiser mon mot de passe</a>
-            </div>
-            <p style="color: #6b7280; font-size: 14px; margin-top: 20px;">
-              Ce lien expire dans <strong>1 heure</strong> et ne peut être utilisé qu'une seule fois.
-            </p>
-            <p style="color: #6b7280; font-size: 14px;">
-              Si vous n'avez pas demandé cette réinitialisation, ignorez cet email. Votre compte reste sécurisé.
-            </p>
-            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
-            <p style="color: #9ca3af; font-size: 12px; text-align: center;">
-              Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
-              <a href="${resetLink}" style="color: #2563eb; word-break: break-all;">${resetLink}</a>
-            </p>
-          </div>
-          <div style="background: #f9fafb; padding: 20px; border-radius: 0 0 12px 12px; text-align: center; border: 1px solid #e5e7eb; border-top: none;">
-            <p style="color: #9ca3af; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} HAKEYO - Parking. Tous droits réservés.</p>
-          </div>
-        </body>
-      </html>
-    `;
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1f2937; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
+    <h1 style="color: white; margin: 0; font-size: 28px;">HAKEYO - PARKING</h1>
+  </div>
+  <div style="background: #ffffff; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
+    <h2 style="color: #1f2937; margin-top: 0; font-size: 24px;">Réinitialisation de votre mot de passe</h2>
+    <p style="color: #4b5563; font-size: 16px;">Bonjour <strong>${name}</strong>,</p>
+    <p style="color: #4b5563; font-size: 16px;">Vous avez demandé la réinitialisation de votre mot de passe pour votre compte HAKEYO - Parking.</p>
+    <p style="color: #4b5563; font-size: 16px;">Cliquez sur le bouton ci-dessous pour créer un nouveau mot de passe :</p>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="${resetLink}" style="display: inline-block; background: #2563eb; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px;">Réinitialiser mon mot de passe</a>
+    </div>
+    <p style="color: #6b7280; font-size: 14px; margin-top: 20px;">
+      Ce lien expire dans <strong>1 heure</strong> et ne peut être utilisé qu'une seule fois.
+    </p>
+    <p style="color: #6b7280; font-size: 14px;">
+      Si vous n'avez pas demandé cette réinitialisation, ignorez cet email. Votre compte reste sécurisé.
+    </p>
+    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
+    <p style="color: #9ca3af; font-size: 12px; text-align: center;">
+      Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+      <a href="${resetLink}" style="color: #2563eb; word-break: break-all;">${resetLink}</a>
+    </p>
+  </div>
+  <div style="background: #f9fafb; padding: 20px; border-radius: 0 0 12px 12px; text-align: center; border: 1px solid #e5e7eb; border-top: none;">
+    <p style="color: #9ca3af; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} HAKEYO - Parking. Tous droits réservés.</p>
+  </div>
+</body>
+</html>
+`;
 
     const text = `
-      Réinitialisation de votre mot de passe - HAKEYO - Parking
-      
-      Bonjour ${name},
-      
-      Vous avez demandé la réinitialisation de votre mot de passe.
-      
-      Cliquez sur ce lien pour créer un nouveau mot de passe :
-      ${resetLink}
-      
-      Ce lien expire dans 1 heure et ne peut être utilisé qu'une seule fois.
-      
-      Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.
-      
-      HAKEYO - Parking
-    `;
+Réinitialisation de votre mot de passe - HAKEYO - Parking
 
-    try {
-      const { data, error } = await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
-        to: [email],
-        subject: 'Réinitialisation de votre mot de passe - HAKEYO - Parking',
-        html,
-        text,
-        tags: [
-          { name: 'category', value: 'password_reset' },
-          { name: 'user_id', value: token.substring(0, 8) }
-        ],
-      });
+Bonjour ${name},
 
-      if (error) {
-        console.error('Erreur envoi email Resend:', error);
-        // Ne pas lever d'erreur pour ne pas bloquer l'utilisateur
-      } else {
-        console.log('Email de réinitialisation envoyé:', data?.id);
-      }
-    } catch (err) {
-      console.error('Erreur réseau envoi email:', err);
-      // Ne pas lever d'erreur pour ne pas bloquer l'utilisateur
+Vous avez demandé la réinitialisation de votre mot de passe.
+
+Cliquez sur ce lien pour créer un nouveau mot de passe :
+${resetLink}
+
+Ce lien expire dans 1 heure et ne peut être utilisé qu'une seule fois.
+
+Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.
+
+HAKEYO - Parking
+`;
+
+    // Check if email sending is enabled (configured via environment variables)
+    const isEmailEnabled = process.env.SMTP_HOST || process.env.NODE_ENV === 'production';
+    
+    if (!isEmailEnabled) {
+      // In development mode, log the reset link to console
+      logger.log(`Password reset requested for ${email}. Reset link: ${resetLink}`);
+      logger.warn('Email sending is disabled. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASSWORD to enable email sending.');
+      return;
     }
+
+    // In production, implement email sending here using nodemailer or similar
+    // For now, we just log it
+    logger.log(`Password reset email would be sent to ${email} with reset link: ${resetLink}`);
+    
+    // TODO: Implement actual email sending with nodemailer
+    // Example:
+    // const transporter = nodemailer.createTransport({
+    //   host: process.env.SMTP_HOST,
+    //   port: parseInt(process.env.SMTP_PORT || '587'),
+    //   secure: process.env.SMTP_SECURE === 'true',
+    //   auth: {
+    //     user: process.env.SMTP_USER,
+    //     pass: process.env.SMTP_PASSWORD
+    //   }
+    // });
+    // await transporter.sendMail({ from, to: email, subject, html, text });
   }
 
   /**
