@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, ConflictException, BadRequestException }
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
-import { VehicleStatus, VehicleType } from '@prisma/client';
+import { VehicleStatus } from '@prisma/client';
 import { TicketsService } from '../tickets/tickets.service';
 
 @Injectable()
@@ -34,18 +34,28 @@ export class VehiclesService {
     });
   }
 
+  private parsePaging(page: unknown, limit: unknown) {
+    const pageNumber = Number.parseInt(String(page ?? 1), 10);
+    const limitNumber = Number.parseInt(String(limit ?? 20), 10);
+    return {
+      page: Number.isFinite(pageNumber) && pageNumber > 0 ? pageNumber : 1,
+      limit: Number.isFinite(limitNumber) && limitNumber > 0 ? limitNumber : 20
+    };
+  }
+
   async findAll(status?: VehicleStatus, page = 1, limit = 20) {
+    const { page: pageNumber, limit: limitNumber } = this.parsePaging(page, limit);
     const where = status ? { status } : {};
     const [data, total] = await Promise.all([
       this.prisma.vehicle.findMany({
         where,
         orderBy: { entryTime: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit
+        skip: (pageNumber - 1) * limitNumber,
+        take: limitNumber
       }),
       this.prisma.vehicle.count({ where })
     ]);
-    return { data, total, page, limit };
+    return { data, total, page: pageNumber, limit: limitNumber };
   }
 
   async findParked() {

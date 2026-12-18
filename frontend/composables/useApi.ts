@@ -17,12 +17,6 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
   skipAuthRefresh?: boolean;
 };
 
-function apiBaseUrl(): string {
-  const base = String(useRuntimeConfig().public.apiBase ?? 'http://localhost:3001/api');
-  const trimmed = base.replace(/\/+$/, '');
-  return trimmed.endsWith('/v1') ? trimmed : `${trimmed}/v1`;
-}
-
 function errorMessageFrom(data: unknown): string {
   if (typeof data === 'string') return data;
   if (data && typeof data === 'object') {

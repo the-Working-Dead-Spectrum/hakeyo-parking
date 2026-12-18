@@ -29,13 +29,13 @@ const amount = computed(() => searchedVehicle.value?.amount ?? 0);
 const changeDue = computed(() => Math.max(0, Number(amountReceived.value || 0) - amount.value));
 const isMobileMoney = computed(() => mode.value !== 'Espèces');
 
-function exitLabel(vehicle: Vehicle): string {
+function exitLabel(): string {
   const now = new Date();
   const pad = (n: number) => n.toString().padStart(2, '0');
   return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} à ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 }
 
-function exitShort(vehicle: Vehicle): string {
+function exitShort(): string {
   const now = new Date();
   const pad = (n: number) => n.toString().padStart(2, '0');
   return `${pad(now.getDate())}/${pad(now.getMonth() + 1)} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -143,7 +143,7 @@ onMounted(() => {
           </div>
           <div class="flex items-center justify-between py-2.5">
             <dt class="text-secondary-text">Sortie</dt>
-            <dd class="font-medium tabular-nums text-on-surface">{{ exitLabel(searchedVehicle) }}</dd>
+            <dd class="font-medium tabular-nums text-on-surface">{{ exitLabel() }}</dd>
           </div>
           <div class="flex items-center justify-between py-2.5">
             <dt class="text-secondary-text">Durée totale</dt>
@@ -178,7 +178,7 @@ onMounted(() => {
           <dt class="text-secondary-text">Entrée</dt>
           <dd class="text-right font-medium tabular-nums text-on-surface">{{ searchedVehicle.entryShort }}</dd>
           <dt class="text-secondary-text">Sortie</dt>
-          <dd class="text-right font-medium tabular-nums text-on-surface">{{ exitShort(searchedVehicle) }}</dd>
+          <dd class="text-right font-medium tabular-nums text-on-surface">{{ exitShort() }}</dd>
           <dt class="text-secondary-text">Durée</dt>
           <dd class="text-right font-semibold tabular-nums text-on-surface">
             {{ searchedVehicle.durationLabel }} ({{ searchedVehicle.periods }} × {{ formatAmount(store.tarif.value) }})

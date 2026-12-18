@@ -20,17 +20,6 @@ const agentFilter = ref('Tous les agents');
 const statusFilter = ref('Tous statuts');
 const page = ref(1);
 const PAGE_SIZE = 20;
-const totalHistory = ref(0);
-
-const agentShort = computed(() => {
-  const map: Record<string, string> = {};
-  store.history.value.forEach(s => {
-    if (s.agent && !map[s.agent]) {
-      map[s.agent] = s.agent.split(' ').map(n => n[0]).join('. ') + '.';
-    }
-  });
-  return map;
-});
 
 const uniqueAgents = computed(() => {
   const agents = new Set<string>();

@@ -54,32 +54,44 @@ export class TicketsService {
     return this.prisma.ticket.create({ data });
   }
 
+  private parsePaging(page: unknown, limit: unknown) {
+    const pageNumber = Number.parseInt(String(page ?? 1), 10);
+    const limitNumber = Number.parseInt(String(limit ?? 20), 10);
+    return {
+      page: Number.isFinite(pageNumber) && pageNumber > 0 ? pageNumber : 1,
+      limit: Number.isFinite(limitNumber) && limitNumber > 0 ? limitNumber : 20
+    };
+  }
+
   async findAll(status?: TicketStatus, page = 1, limit = 20) {
+    const { page: pageNumber, limit: limitNumber } = this.parsePaging(page, limit);
     const where = status ? { status } : {};
     const [data, total] = await Promise.all([
       this.prisma.ticket.findMany({
         where,
         orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit
+        skip: (pageNumber - 1) * limitNumber,
+        take: limitNumber
       }),
       this.prisma.ticket.count({ where })
     ]);
-    return { data, total, page, limit };
+    return { data, total, page: pageNumber, limit: limitNumber };
   }
 
   /**
    * Get complete history: exited vehicles (tickets) + currently parked vehicles
    */
   async findHistory(page = 1, limit = 20) {
-    const skip = (page - 1) * limit;
+    const { page: pageNumber, limit: limitNumber } = this.parsePaging(page, limit);
+    const skip = (pageNumber - 1) * limitNumber;
 
     // Get exited vehicles from tickets
     const [tickets, totalTickets] = await Promise.all([
       this.prisma.ticket.findMany({
         orderBy: { createdAt: 'desc' },
         skip,
-        take: limit
+        take: limitNumber,
+        include: { payments: { orderBy: { paidAt: 'desc' }, take: 1 } }
       }),
       this.prisma.ticket.count()
     ]);
@@ -90,7 +102,7 @@ export class TicketsService {
         where: { status: VehicleStatus.PARKED },
         orderBy: { entryTime: 'desc' },
         skip,
-        take: limit
+        take: limitNumber
       }),
       this.prisma.vehicle.count({ where: { status: VehicleStatus.PARKED } })
     ]);
@@ -118,13 +130,13 @@ export class TicketsService {
     // Merge and sort by entry time (newest first)
     const combined = [...ticketsWithFlag, ...parkedAsHistory]
       .sort((a, b) => new Date(b.entryTime).getTime() - new Date(a.entryTime).getTime())
-      .slice(0, limit);
+      .slice(0, limitNumber);
 
     return {
       data: combined,
       total: totalTickets + totalParked,
-      page,
-      limit
+      page: pageNumber,
+      limit: limitNumber
     };
   }
 

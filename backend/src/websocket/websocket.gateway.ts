@@ -4,8 +4,7 @@ import {
   SubscribeMessage,
   OnGatewayConnection,
   OnGatewayDisconnect,
-  ConnectedSocket,
-  MessageBody
+  ConnectedSocket
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
@@ -54,7 +53,7 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
       client.join(`role:${payload.role}`);
 
       console.log(`Client connected: ${client.id} (user: ${payload.sub}, role: ${payload.role})`);
-    } catch (error) {
+    } catch {
       client.disconnect();
     }
   }
@@ -83,7 +82,7 @@ export class WebsocketGateway implements OnGatewayConnection, OnGatewayDisconnec
   }
 
   @SubscribeMessage('ping')
-  handlePing(@ConnectedSocket() client: AuthenticatedSocket) {
+  handlePing() {
     return { event: 'pong', data: { timestamp: Date.now() } };
   }
 

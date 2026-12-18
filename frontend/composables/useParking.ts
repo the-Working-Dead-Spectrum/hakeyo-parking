@@ -1,17 +1,8 @@
-import type { Vehicle as PrismaVehicle, VehicleStatus as PrismaVehicleStatus, Ticket, Payment, User as PrismaUser, Setting as PrismaSetting } from '@prisma/client';
-import { useApi } from './useApi';
+import type { Vehicle as PrismaVehicle, VehicleStatus as PrismaVehicleStatus, Ticket as PrismaTicket, Payment as PrismaPayment, User as PrismaUser, Setting as PrismaSetting } from '@prisma/client';
+import { useApi, ApiRequestError } from './useApi';
 
 export type PaymentMode = 'Espèces' | 'Orange Money' | 'Wave' | 'MTN Money' | 'Moov Money';
 export type SessionStatus = 'Confirmé' | 'Provisoire' | 'Conflit';
-
-// Map Prisma types to frontend types
-const vehicleTypeMap: Record<string, string> = {
-  CAR: 'Véhicule',
-  MOTORCYCLE: 'Véhicule',
-  TRUCK: 'Véhicule',
-  BUS: 'Véhicule',
-  OTHER: 'Véhicule'
-};
 
 const paymentModeFromPrisma: Record<string, PaymentMode> = {
   CASH: 'Espèces',
@@ -36,10 +27,16 @@ const statusFromPrisma: Record<PrismaVehicleStatus | string, SessionStatus> = {
   CANCELLED: 'Conflit'
 };
 
-const statusToPrisma: Record<SessionStatus, PrismaVehicleStatus> = {
-  'Confirmé': 'EXITED',
-  'Provisoire': 'PARKED',
-  'Conflit': 'PARKED'
+type VehicleWithAgent = PrismaVehicle & { agentName?: string | null };
+type TicketHistory = PrismaTicket & {
+  isParked?: boolean;
+  payments?: PrismaPayment[];
+  paymentMethod?: string | null;
+  agentName?: string | null;
+};
+type PaymentWithAgent = PrismaPayment & {
+  agentName?: string | null;
+  ticket?: { vehiclePlate?: string } | null;
 };
 
 // Types re-exported for compatibility
@@ -160,7 +157,7 @@ export function formatDuration(totalMinutes: number): string {
 }
 
 // Helper functions for API data mapping
-export function mapPrismaVehicleToVehicle(vehicle: any): Vehicle {
+export function mapPrismaVehicleToVehicle(vehicle: VehicleWithAgent): Vehicle {
   const mappedType = 'Véhicule';
   const status = statusFromPrisma[vehicle.status] || 'Provisoire';
   // Calculate duration and amount
@@ -204,7 +201,7 @@ export function mapPrismaVehicleToVehicle(vehicle: any): Vehicle {
   };
 }
 
-export function mapPrismaUserToParkingUser(user: any): ParkingUser {
+export function mapPrismaUserToParkingUser(user: PrismaUser): ParkingUser {
   const roleMap: Record<string, string> = {
     ADMIN: 'Administrateur',
     SUPERVISOR: 'Superviseur',
@@ -213,15 +210,16 @@ export function mapPrismaUserToParkingUser(user: any): ParkingUser {
   
   return {
     name: user.name,
-    login: user.email.split('@')[0],
+    login: user.email.split('@')[0] || '',
     role: roleMap[user.role] || user.role,
     active: user.isActive
   };
 }
 
-export function mapPrismaTicketToHistory(ticket: any): HistorySession {
+export function mapPrismaTicketToHistory(ticket: TicketHistory): HistorySession {
   const isParked = ticket.isParked === true;
-  const paymentMode = ticket.paymentMethod ? paymentModeFromPrisma[ticket.paymentMethod] || 'Espèces' : 'Espèces';
+  const paymentMethod = ticket.payments?.[0]?.method ?? ticket.paymentMethod;
+  const paymentMode = paymentMethod ? paymentModeFromPrisma[paymentMethod] || 'Espèces' : 'Espèces';
   
   let status: HistorySession['status'];
   if (isParked) {
@@ -232,7 +230,7 @@ export function mapPrismaTicketToHistory(ticket: any): HistorySession {
   
   return {
     ref: isParked ? `PK-${ticket.id.substring(0, 8)}` : `PK-${ticket.id.substring(0, 8)}`,
-    plate: normalizePlate(ticket.vehiclePlate || ticket.vehicle?.plate || ''),
+    plate: normalizePlate(ticket.vehiclePlate || ''),
     entryLabel: formatShortDateTime(ticket.entryTime),
     exitLabel: isParked ? 'En cours' : formatShortDateTime(ticket.exitTime),
     durationLabel: formatDurationFromDates(ticket.entryTime, isParked ? undefined : ticket.exitTime),
@@ -259,8 +257,7 @@ function formatDurationFromDates(entryTime: Date | string, exitTime?: Date | str
 }
 
 export function useParkingStore() {
-  const { get, post, put, del } = useApi();
-  const { $fetch } = useNuxtApp();
+  const { get, post } = useApi();
   
   // Reactive states with default mock data that will be replaced by API data
   const vehicles = useState<Vehicle[]>('parking-vehicles', () => []);
@@ -301,7 +298,7 @@ export function useParkingStore() {
     try {
       isLoading.value = true;
       error.value = null;
-      const data = await get<{ data: any[]; total: number }>('/vehicles');
+      const data = await get<{ data: VehicleWithAgent[]; total: number }>('/vehicles');
       const mappedVehicles = data.data.map(mapPrismaVehicleToVehicle);
       vehicles.value = mappedVehicles;
       pendingCount.value = mappedVehicles.filter(v => v.status === 'Provisoire').length;
@@ -318,7 +315,7 @@ export function useParkingStore() {
     try {
       isLoading.value = true;
       error.value = null;
-      const data = await get<any[]>('/vehicles/parked');
+      const data = await get<VehicleWithAgent[]>('/vehicles/parked');
       vehicles.value = data.map(mapPrismaVehicleToVehicle);
       pendingCount.value = vehicles.value.filter(v => v.status === 'Provisoire').length;
       updateRecentOperations();
@@ -334,7 +331,7 @@ export function useParkingStore() {
     try {
       isLoading.value = true;
       error.value = null;
-      const response = await get<{ data: any[]; total: number }>('/tickets/history');
+      const response = await get<{ data: TicketHistory[]; total: number }>('/tickets/history');
       history.value = response.data.map(mapPrismaTicketToHistory);
     } catch (err) {
       error.value = 'Erreur lors du chargement de l\'historique';
@@ -348,8 +345,8 @@ export function useParkingStore() {
     try {
       isLoading.value = true;
       error.value = null;
-      const response = await get<{ data: any[]; total: number }>('/payments');
-      transactions.value = response.data.map((payment: any) => ({
+      const response = await get<{ data: PaymentWithAgent[]; total: number }>('/payments');
+      transactions.value = response.data.map((payment: PaymentWithAgent) => ({
         ref: payment.reference || `TX-${payment.id.substring(0, 8)}`,
         dateTimeLabel: formatShortDateTime(payment.paidAt || payment.createdAt),
         plate: payment.ticket?.vehiclePlate || '—',
@@ -370,11 +367,12 @@ export function useParkingStore() {
     try {
       isLoading.value = true;
       error.value = null;
-      const response = await get<{ data: any[]; total: number }>('/users');
+      const response = await get<{ data: PrismaUser[]; total: number }>('/users');
       users.value = response.data.map(mapPrismaUserToParkingUser);
-    } catch (err: any) {
+    } catch (err: unknown) {
       // If 403 Forbidden, user doesn't have permission - use default/empty list
-      if (err.statusCode === 403 || err.status === 403) {
+      const status = err instanceof ApiRequestError ? err.status : undefined;
+      if (status === 403) {
         console.log('User does not have permission to view all users');
         users.value = [];
       } else {
@@ -390,7 +388,7 @@ export function useParkingStore() {
     try {
       isLoading.value = true;
       error.value = null;
-      const data = await get<any>('/settings');
+      const data = await get<PrismaSetting>('/settings');
       if (data.ratePer24h) tarif.value = data.ratePer24h;
       if (data.parkingName) siteName.value = data.parkingName;
     } catch (err) {
@@ -402,9 +400,9 @@ export function useParkingStore() {
 
   async function fetchStats() {
     try {
-      const data = await get<any>('/vehicles/stats');
+      const data = await get<{ parked: number; exitedToday: number; enteredToday: number; total: number }>('/vehicles/stats');
       stats.value = { parked: data.parked || 0, exitedToday: data.exitedToday || 0, enteredToday: data.enteredToday || 0, total: data.total || 0 };
-      pendingCount.value = data.pending || 0;
+      pendingCount.value = data.parked || 0;
     } catch (err) {
       console.error('Error fetching stats:', err);
     }
@@ -472,8 +470,6 @@ export function useParkingStore() {
     driverPhone: string;
   }): Promise<Vehicle> {
     try {
-      const now = new Date();
-      
       // Create vehicle via API
       const response = await post<PrismaVehicle>('/vehicles', {
         plate: normalizePlate(payload.plate),
@@ -508,10 +504,10 @@ export function useParkingStore() {
       const prismaPaymentMethod = paymentModeToPrisma[mode] || 'CASH';
       
       // Call API to exit vehicle
-      const exitResponse = await post<any>(`/vehicles/${vehicle.id}/exit`);
+      const exitResponse = await post<PrismaVehicle & { ticketId?: string }>(`/vehicles/${vehicle.id}/exit`);
       
       // Create payment
-      await post<any>('/payments', {
+      await post<PrismaPayment>('/payments', {
         ticketId: exitResponse.ticketId || vehicle.id,
         method: prismaPaymentMethod,
         amount: vehicle.amount,

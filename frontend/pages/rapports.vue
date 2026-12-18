@@ -20,14 +20,6 @@ const uniqueAgents = computed(() => {
   return Array.from(agents).sort();
 });
 
-const agentShort = computed(() => {
-  const map: Record<string, string> = {};
-  uniqueAgents.value.forEach(agent => {
-    map[agent] = agent.split(' ').map(n => n[0]).join('. ') + '.';
-  });
-  return map;
-});
-
 const today = computed(() => {
   const now = new Date();
   const pad = (n: number) => n.toString().padStart(2, '0');

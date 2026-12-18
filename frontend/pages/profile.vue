@@ -45,6 +45,19 @@ function validatePassword(password: string): string | null {
   return null;
 }
 
+function getErrorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === 'object' && 'data' in err) {
+    const data = (err as { data?: unknown }).data;
+    if (data && typeof data === 'object') {
+      const message = (data as { message?: unknown }).message;
+      if (typeof message === 'string') return message;
+      if (Array.isArray(message)) return message.map(String).join('; ');
+    }
+  }
+  if (err instanceof Error) return err.message;
+  return fallback;
+}
+
 async function updateProfile(): Promise<void> {
   error.value = '';
   success.value = '';
@@ -75,8 +88,8 @@ async function updateProfile(): Promise<void> {
     
     // Rafraîchir les données
     await fetchMe();
-  } catch (err: any) {
-    error.value = err.data?.message || err.message || 'Erreur lors de la mise à jour du profil.';
+  } catch (err: unknown) {
+    error.value = getErrorMessage(err, 'Erreur lors de la mise à jour du profil.');
   } finally {
     loading.value = false;
   }
@@ -132,8 +145,8 @@ async function updatePassword(): Promise<void> {
     form.value.confirmPassword = '';
     
     // en production: déconnecter les autres sessions
-  } catch (err: any) {
-    error.value = err.data?.message || err.message || 'Erreur lors de la mise à jour du mot de passe.';
+  } catch (err: unknown) {
+    error.value = getErrorMessage(err, 'Erreur lors de la mise à jour du mot de passe.');
   } finally {
     loading.value = false;
   }

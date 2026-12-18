@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, ConflictException, OnModuleInit, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, OnModuleInit, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
@@ -108,7 +108,7 @@ export class AuthService implements OnModuleInit {
     }
   }
 
-  async logout(userId: string) {
+  async logout(_userId: string) {
     // En production, on devrait supprimer le refresh token de la BD
     // Pour l'instant, on marque juste qu'il est révoqué
     // Note: Dans une vraie implémentation, il faudrait:
@@ -211,61 +211,6 @@ export class AuthService implements OnModuleInit {
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     const resetLink = `${frontendUrl}/reset-password?token=${token}`;
     
-    const html = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1f2937; max-width: 600px; margin: 0 auto; padding: 20px;">
-  <div style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
-    <h1 style="color: white; margin: 0; font-size: 28px;">HAKEYO - PARKING</h1>
-  </div>
-  <div style="background: #ffffff; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
-    <h2 style="color: #1f2937; margin-top: 0; font-size: 24px;">Réinitialisation de votre mot de passe</h2>
-    <p style="color: #4b5563; font-size: 16px;">Bonjour <strong>${name}</strong>,</p>
-    <p style="color: #4b5563; font-size: 16px;">Vous avez demandé la réinitialisation de votre mot de passe pour votre compte HAKEYO - Parking.</p>
-    <p style="color: #4b5563; font-size: 16px;">Cliquez sur le bouton ci-dessous pour créer un nouveau mot de passe :</p>
-    <div style="text-align: center; margin: 30px 0;">
-      <a href="${resetLink}" style="display: inline-block; background: #2563eb; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px;">Réinitialiser mon mot de passe</a>
-    </div>
-    <p style="color: #6b7280; font-size: 14px; margin-top: 20px;">
-      Ce lien expire dans <strong>1 heure</strong> et ne peut être utilisé qu'une seule fois.
-    </p>
-    <p style="color: #6b7280; font-size: 14px;">
-      Si vous n'avez pas demandé cette réinitialisation, ignorez cet email. Votre compte reste sécurisé.
-    </p>
-    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
-    <p style="color: #9ca3af; font-size: 12px; text-align: center;">
-      Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
-      <a href="${resetLink}" style="color: #2563eb; word-break: break-all;">${resetLink}</a>
-    </p>
-  </div>
-  <div style="background: #f9fafb; padding: 20px; border-radius: 0 0 12px 12px; text-align: center; border: 1px solid #e5e7eb; border-top: none;">
-    <p style="color: #9ca3af; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} HAKEYO - Parking. Tous droits réservés.</p>
-  </div>
-</body>
-</html>
-`;
-
-    const text = `
-Réinitialisation de votre mot de passe - HAKEYO - Parking
-
-Bonjour ${name},
-
-Vous avez demandé la réinitialisation de votre mot de passe.
-
-Cliquez sur ce lien pour créer un nouveau mot de passe :
-${resetLink}
-
-Ce lien expire dans 1 heure et ne peut être utilisé qu'une seule fois.
-
-Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.
-
-HAKEYO - Parking
-`;
-
     // Check if email sending is enabled (configured via environment variables)
     const isEmailEnabled = process.env.SMTP_HOST || process.env.NODE_ENV === 'production';
     

@@ -5,7 +5,7 @@ import { useAuth } from '~/composables/useAuth';
 
 definePageMeta({ layout: false });
 
-const { login, isAuthenticated } = useAuth();
+const { isAuthenticated } = useAuth();
 
 // Si déjà authentifié, rediriger
 if (isAuthenticated.value) {
@@ -48,6 +48,19 @@ function validatePassword(password: string): string | null {
   if (!/[0-9]/.test(password)) return 'Doit contenir au moins un chiffre';
   if (!/[^a-zA-Z0-9]/.test(password)) return 'Doit contenir au moins un caractère spécial';
   return null;
+}
+
+function getErrorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === 'object' && 'data' in err) {
+    const data = (err as { data?: unknown }).data;
+    if (data && typeof data === 'object') {
+      const message = (data as { message?: unknown }).message;
+      if (typeof message === 'string') return message;
+      if (Array.isArray(message)) return message.map(String).join('; ');
+    }
+  }
+  if (err instanceof Error) return err.message;
+  return fallback;
 }
 
 async function handleRegister(): Promise<void> {
@@ -93,25 +106,20 @@ async function handleRegister(): Promise<void> {
   loading.value = true;
   
   try {
-    try {
-      const response = await $fetch('/api/v1/auth/signup', {
-        method: 'POST',
-        body: {
-          name: form.value.name.trim(),
-          email: form.value.email.trim().toLowerCase(),
-          password: form.value.password
-        }
-      });
-      
-      error.value = '';
-      alert('Inscription réussie ! Un e-mail de confirmation vous a été envoyé.');
-      await navigateTo('/login');
-    } catch (err: any) {
-      error.value = err.data?.message || err.message || 'Une erreur est survenue lors de l\'inscription.';
-      throw err;
-    }
-  } catch (err: any) {
-    error.value = err.message || 'Une erreur est survenue lors de l\'inscription.';
+    await $fetch('/api/v1/auth/signup', {
+      method: 'POST',
+      body: {
+        name: form.value.name.trim(),
+        email: form.value.email.trim().toLowerCase(),
+        password: form.value.password
+      }
+    });
+    
+    error.value = '';
+    alert('Inscription réussie ! Un e-mail de confirmation vous a été envoyé.');
+    await navigateTo('/login');
+  } catch (err: unknown) {
+    error.value = getErrorMessage(err, 'Une erreur est survenue lors de l\'inscription.');
   } finally {
     loading.value = false;
   }
