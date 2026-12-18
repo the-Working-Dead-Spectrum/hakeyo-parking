@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket de stationnement — HAKEYO - Parking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#19364A',
+        'on-primary': '#FFFFFF',
+        'sidebar': '#172B3A',
+        'on-sidebar': '#FFFFFF',
+        'sidebar-hover': '#223D52',
+        'action': '#245B70',
+        'on-action': '#FFFFFF',
+        'action-hover': '#1B4859',
+        'background': '#F5F6F8',
+        'on-background': '#202A33',
+        'surface': '#FFFFFF',
+        'on-surface': '#202A33',
+        'surface-subtle': '#F1F0F2',
+        'on-surface-subtle': '#202A33',
+        'secondary-text': '#697586',
+        'border': '#E1E5EA',
+        'border-strong': '#C3C7CD',
+        'primary-tint': '#E6F2FF',
+        'on-primary-tint': '#19364A',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E6F4EE',
+        'on-success-tint': '#145238',
+        'warning': '#B7791F',
+        'on-warning': '#192027',
+        'warning-tint': '#FEF6E7',
+        'on-warning-tint': '#7C4D0B',
+        'danger': '#B54747',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FDECEC',
+        'on-danger-tint': '#7A2727',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'amount': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'amount-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'amount-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'section-title': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[884px] p-4 flex flex-col items-center justify-start gap-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Barre supérieure contextuelle -->
+    <header class="w-full max-w-sm flex items-center justify-between">
+      <a href="#" class="inline-flex items-center gap-1.5 text-label-md text-on-background hover:underline">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md">Nouvelle sortie</span>
+      </a>
+      <span class="text-caption text-on-background" data-design-text-token="caption">Reçu numérique PDF</span>
+    </header>
+
+    <!-- Reçu commercial -->
+    <main class="w-full max-w-sm bg-surface border border-border rounded-md p-5 flex flex-col gap-4">
+      <header class="flex items-start justify-between border-b border-border pb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline font-bold text-body-md">P</div>
+          <div>
+            <h1 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">HAKEYO - Parking — HAKEYO</h1>
+            <p class="text-caption text-secondary-text" data-design-text-token="caption">Abidjan, Côte d&#39;Ivoire</p>
+          </div>
+        </div>
+        <span class="px-2 py-1 rounded-sm bg-success-tint text-on-success-tint font-label text-caption" data-design-text-token="caption">PAIEMENT VALIDÉ</span>
+      </header>
+
+      <div class="flex items-center justify-between text-caption text-secondary-text border-b border-dashed border-border pb-3">
+        <div>
+          <p data-design-text-token="caption">N° Ticket</p>
+          <p class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">TK-2026-08421</p>
+        </div>
+        <div class="text-right">
+          <p data-design-text-token="caption">Réf. Session</p>
+          <p class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">PK-2026-0819</p>
+        </div>
+      </div>
+
+      <dl class="flex flex-col gap-2 text-body-md border-b border-dashed border-border pb-3">
+        <div class="flex items-center justify-between">
+          <dt class="text-secondary-text" data-design-text-token="body-md">Immatriculation</dt>
+          <dd class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">AB 1234 CI</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt class="text-secondary-text" data-design-text-token="body-md">Véhicule</dt>
+          <dd class="text-on-surface" data-design-text-token="body-md">Berline · Toyota Corolla</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt class="text-secondary-text" data-design-text-token="body-md">Entrée</dt>
+          <dd class="text-on-surface tabular-nums" data-design-text-token="body-md">13/12/2026 08:30</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt class="text-secondary-text" data-design-text-token="body-md">Sortie</dt>
+          <dd class="text-on-surface tabular-nums" data-design-text-token="body-md">14/12/2026 10:45</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt class="text-secondary-text" data-design-text-token="body-md">Durée totale</dt>
+          <dd class="font-medium text-on-surface tabular-nums" data-design-text-token="body-md">26 h 15 min</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt class="text-secondary-text" data-design-text-token="body-md">Périodes facturées</dt>
+          <dd class="text-on-surface tabular-nums" data-design-text-token="body-md">2 × 2 000 FCFA</dd>
+        </div>
+      </dl>
+
+      <div class="flex items-center justify-between py-2 bg-background px-3 rounded-sm">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Total payé</span>
+        <span class="font-amount text-amount-md text-on-surface tabular-nums" data-design-text-token="amount-md">4 000 FCFA</span>
+      </div>
+
+      <dl class="flex flex-col gap-1.5 text-caption text-secondary-text">
+        <div class="flex items-center justify-between">
+          <dt data-design-text-token="caption">Mode de paiement</dt>
+          <dd class="text-on-surface font-medium" data-design-text-token="caption">Wave · WV-9948210</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt data-design-text-token="caption">Agent encaisseur</dt>
+          <dd class="text-on-surface font-medium" data-design-text-token="caption">Awa Touré</dd>
+        </div>
+      </dl>
+
+      <!-- QR Code de vérification -->
+      <div class="pt-3 border-t border-border flex flex-col items-center gap-2">
+        <svg width="96" height="96" viewBox="0 0 24 24" class="text-on-surface" role="img" aria-label="QR Code du ticket TK-2026-08421">
+          <rect width="24" height="24" fill="#FFFFFF"></rect>
+          <path fill="currentColor" d="M2 2h7v7H2V2zm2 2v3h3V4H4zm11-2h7v7h-7V2zm2 2v3h3V4h-3zM2 15h7v7H2v-7zm2 2v3h3v-3H4zm7-13h2v2h-2V4zm0 4h2v2h-2V8zm2 2h2v2h-2v-2zm-4 2h2v2H9v-2zm4 0h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 4h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2z"></path>
+        </svg>
+        <p class="font-mono text-mono-sm text-secondary-text" data-design-text-token="mono-sm">VÉRIF · TK-2026-08421</p>
+      </div>
+    </main>
+
+    <!-- Actions du ticket -->
+    <div class="w-full max-w-sm grid grid-cols-3 gap-2">
+      <button type="button" class="h-11 px-2 rounded-md bg-action text-on-action hover:bg-action-hover flex items-center justify-center gap-1.5 font-label text-caption">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+        <span data-design-text-token="caption">Télécharger PDF</span>
+      </button>
+      <button type="button" class="h-11 px-2 rounded-md bg-surface border border-border text-on-surface hover:bg-surface-subtle flex items-center justify-center gap-1.5 font-label text-caption">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
+        <span data-design-text-token="caption">Partager</span>
+      </button>
+      <button type="button" class="h-11 px-2 rounded-md bg-surface border border-border text-on-surface hover:bg-surface-subtle flex items-center justify-center gap-1.5 font-label text-caption">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">print</span>
+        <span data-design-text-token="caption">Imprimer</span>
+      </button>
+    </div>
+  </div>
+
+
+</body></html>

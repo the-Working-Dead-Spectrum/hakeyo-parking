@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — HAKEYO - Parking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#19364A',
+        'on-primary': '#FFFFFF',
+        'sidebar': '#172B3A',
+        'on-sidebar': '#FFFFFF',
+        'sidebar-hover': '#223D52',
+        'action': '#245B70',
+        'on-action': '#FFFFFF',
+        'action-hover': '#1B4859',
+        'background': '#F5F6F8',
+        'on-background': '#202A33',
+        'surface': '#FFFFFF',
+        'on-surface': '#202A33',
+        'surface-subtle': '#F1F0F2',
+        'on-surface-subtle': '#202A33',
+        'secondary-text': '#697586',
+        'border': '#E1E5EA',
+        'border-strong': '#C3C7CD',
+        'primary-tint': '#E6F2FF',
+        'on-primary-tint': '#19364A',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E6F4EE',
+        'on-success-tint': '#145238',
+        'warning': '#B7791F',
+        'on-warning': '#192027',
+        'warning-tint': '#FEF6E7',
+        'on-warning-tint': '#7C4D0B',
+        'danger': '#B54747',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FDECEC',
+        'on-danger-tint': '#7A2727',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'amount': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'amount-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'amount-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'section-title': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[1024px] flex flex-col items-center justify-center p-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <main class="w-full max-w-md bg-surface border border-border rounded-lg p-8 flex flex-col gap-6">
+      <header class="flex flex-col gap-2 border-b border-border pb-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline font-bold text-section-title">P</div>
+            <div>
+              <h1 class="font-headline text-headline-lg text-on-surface tracking-tight" data-design-text-token="headline-lg">HAKEYO - Parking</h1>
+              <p class="text-label-md text-secondary-text" data-design-text-token="label-md">Gestion du stationnement</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-success-tint text-on-success-tint" role="status">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-caption text-caption" data-design-text-token="caption">En ligne</span>
+          </span>
+        </div>
+      </header>
+
+      <div id="login-error" role="alert" class="p-3 rounded-md bg-danger-tint border border-danger/20 flex items-start gap-2.5 text-on-danger-tint">
+        <span class="material-symbols-outlined text-[18px] text-danger shrink-0 mt-0.5" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Échec de connexion</span>
+          <span class="text-caption" data-design-text-token="caption">Identifiant ou mot de passe incorrect. Vérifiez vos accès auprès du superviseur.</span>
+        </div>
+      </div>
+
+      <form class="flex flex-col gap-4" onsubmit="return false;">
+        <label class="flex flex-col gap-1.5" data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Identifiant ou e-mail</span>
+          <input type="text" value="k.konan@hakeyo.ci" placeholder="Ex : k.konan ou email@entreprise.ci" autocomplete="username" class="h-11 px-3 rounded-md border border-border bg-surface text-on-surface text-body-md placeholder:text-secondary-text focus:outline-none focus:border-action focus:ring-1 focus:ring-action">
+        </label>
+
+        <label class="flex flex-col gap-1.5" data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mot de passe</span>
+          <div class="relative flex items-center">
+            <input id="password-input" type="password" value="••••••••••••" autocomplete="current-password" class="w-full h-11 pl-3 pr-11 rounded-md border border-border bg-surface text-on-surface text-body-md focus:outline-none focus:border-action focus:ring-1 focus:ring-action">
+            <button type="button" id="toggle-pwd" aria-label="Afficher le mot de passe" class="absolute right-2 w-8 h-8 rounded-sm flex items-center justify-center text-secondary-text hover:text-on-surface hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary">
+              <span id="pwd-icon" class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <div class="flex items-center justify-between pt-1">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked class="w-4 h-4 rounded-sm border-border text-action focus:ring-action">
+            <span class="text-label-md text-secondary-text" data-design-text-token="label-md">Maintenir la session sur ce poste</span>
+          </label>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-2 w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-md bg-action text-on-action hover:bg-action-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Se connecter</span>
+        </button>
+      </form>
+
+      <footer class="pt-4 border-t border-border flex items-center justify-between text-caption text-secondary-text">
+        <span data-design-text-token="caption">HAKEYO</span>
+        <span data-design-text-token="caption">PWA v2.4 · Mode hors ligne actif</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const pwdInput = document.getElementById('password-input');
+    const toggleBtn = document.getElementById('toggle-pwd');
+    const pwdIcon = document.getElementById('pwd-icon');
+    if (toggleBtn && pwdInput && pwdIcon) {
+      toggleBtn.addEventListener('click', function () {
+        const isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        pwdIcon.textContent = isPwd ? 'visibility_off' : 'visibility';
+        toggleBtn.setAttribute('aria-label', isPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      });
+    }
+  </script>
+
+
+</body></html>

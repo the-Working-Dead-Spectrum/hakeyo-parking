@@ -1,0 +1,36 @@
+{
+  "name": "parking-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Parking management PWA monorepo",
+  "scripts": {
+    "dev": "pnpm --filter=frontend dev --parallel --filter=backend dev",
+    "dev:frontend": "pnpm --filter=frontend dev",
+    "dev:backend": "pnpm --filter=backend dev",
+    "build": "pnpm --filter=frontend build && pnpm --filter=backend build",
+    "build:frontend": "pnpm --filter=frontend build",
+    "build:backend": "pnpm --filter=backend build",
+    "lint": "pnpm --filter=frontend lint && pnpm --filter=backend lint",
+    "lint:fix": "pnpm --filter=frontend lint:fix && pnpm --filter=backend lint:fix",
+    "format": "pnpm --filter=frontend format && pnpm --filter=backend format",
+    "test": "pnpm --filter=frontend test && pnpm --filter=backend test",
+    "db:generate": "pnpm --filter=backend db:generate",
+    "db:push": "pnpm --filter=backend db:push",
+    "db:migrate": "pnpm --filter=backend db:migrate",
+    "db:studio": "pnpm --filter=backend db:studio"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.6.0",
+  "dependencies": {
+    "@nuxt/eslint": "^1.17.0"
+  }
+}

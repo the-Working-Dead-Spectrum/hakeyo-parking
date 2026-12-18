@@ -1,0 +1,64 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build outputs
+dist
+build
+*.tsbuildinfo
+
+# Nuxt
+.nuxt
+frontend/.nuxt
+frontend/.output
+frontend/dist
+
+# NestJS
+backend/dist
+
+# Environment files
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.local
+frontend/.env
+frontend/.env.local
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test coverage
+coverage
+*.lcov
+
+# Database
+*.sqlite
+*.db
+*.db-journal
+
+# Prisma
+backend/prisma/migrations/.migration_lock.toml
+
+# Misc
+*.tgz
+.cache
+.temp
+tmp
+*.pid

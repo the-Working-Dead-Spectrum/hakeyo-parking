@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SUPERVISOR
+  AGENT
+}
+
+enum VehicleType {
+  CAR
+  MOTORCYCLE
+  TRUCK
+  BUS
+  OTHER
+}
+
+enum VehicleStatus {
+  PARKED
+  EXITED
+}
+
+enum TicketStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  MOBILE_MONEY
+  CARD
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id                   String                 @id @default(uuid())
+  email                String                 @unique
+  passwordHash         String
+  name                 String
+  role                 UserRole               @default(AGENT)
+  isActive             Boolean                @default(true)
+  mustChangePassword   Boolean                @default(true)
+  lastLoginAt          DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  passwordResetTokens  PasswordResetToken[]
+
+  @@map("users")
+}
+
+model Vehicle {
+  id           String       @id @default(uuid())
+  plate        String       @unique
+  type         VehicleType
+  driverPhone  String?
+  status       VehicleStatus @default(PARKED)
+  entryTime    DateTime     @default(now())
+  exitTime     DateTime?
+  durationHours Int?
+  amount       Int?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  ticket       Ticket?
+
+  @@map("vehicles")
+}
+
+model Ticket {
+  id            String       @id @default(uuid())
+  number        String       @unique
+  vehicleId     String       @unique
+  vehiclePlate  String
+  vehicleType   VehicleType
+  entryTime     DateTime
+  exitTime      DateTime
+  durationHours Int
+  amount        Int
+  status        TicketStatus @default(PENDING)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  vehicle       Vehicle      @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+
+  @@map("tickets")
+}
+
+model Payment {
+  id          String         @id @default(uuid())
+  number      String         @unique
+  ticketId    String
+  method      PaymentMethod
+  amount      Int
+  status      PaymentStatus  @default(COMPLETED)
+  reference   String?
+  notes       String?
+  paidAt      DateTime       @default(now())
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  ticket      Ticket         @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model Setting {
+  id           String  @id @default(uuid())
+  ratePer24h   Int     @default(2000)
+  currency     String  @default("XOF")
+  timezone     String  @default("Africa/Abidjan")
+  parkingName  String  @default("Parc Plateau")
+  smsEnabled   Boolean @default(false)
+  smsProvider  String  @default("mock")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@map("password_reset_tokens")
+}

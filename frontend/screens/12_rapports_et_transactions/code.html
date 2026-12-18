@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapports et transactions — HAKEYO - Parking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#19364A',
+        'on-primary': '#FFFFFF',
+        'sidebar': '#172B3A',
+        'on-sidebar': '#FFFFFF',
+        'sidebar-hover': '#223D52',
+        'action': '#245B70',
+        'on-action': '#FFFFFF',
+        'action-hover': '#1B4859',
+        'background': '#F5F6F8',
+        'on-background': '#202A33',
+        'surface': '#FFFFFF',
+        'on-surface': '#202A33',
+        'surface-subtle': '#F1F0F2',
+        'on-surface-subtle': '#202A33',
+        'secondary-text': '#697586',
+        'border': '#E1E5EA',
+        'border-strong': '#C3C7CD',
+        'primary-tint': '#E6F2FF',
+        'on-primary-tint': '#19364A',
+        'success': '#23845B',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E6F4EE',
+        'on-success-tint': '#145238',
+        'warning': '#B7791F',
+        'on-warning': '#192027',
+        'warning-tint': '#FEF6E7',
+        'on-warning-tint': '#7C4D0B',
+        'danger': '#B54747',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FDECEC',
+        'on-danger-tint': '#7A2727',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'amount': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'amount-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'amount-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'section-title': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden md:flex w-60 shrink-0 bg-sidebar text-on-sidebar flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="px-5 py-4 border-b border-sidebar-hover flex items-center gap-3">
+          <div class="w-8 h-8 rounded-md bg-action text-on-action flex items-center justify-center font-headline font-bold text-body-lg">P</div>
+          <div>
+            <p class="font-headline text-section-title text-on-sidebar leading-tight" data-design-text-token="section-title">HAKEYO - Parking</p>
+            <p class="text-caption text-primary-tint" data-design-text-token="caption">Plateau · Abidjan</p>
+          </div>
+        </div>
+        <nav class="px-3 py-4 flex flex-col gap-1" aria-label="Navigation principale">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Tableau de bord</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-md">Nouvelle entrée</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions_car</span>
+              <span data-design-text-token="label-md">Véhicules présents</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-sm bg-sidebar-hover text-on-sidebar font-caption text-caption tabular-nums" data-design-text-token="caption">24</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-md">Sortie véhicule</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md">Historique</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">Transactions</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-action text-on-action font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assessment</span>
+            <span data-design-text-token="label-md">Rapports</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Utilisateurs</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-primary-tint hover:bg-sidebar-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Paramètres</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-sidebar-hover flex flex-col gap-2">
+        <div class="flex items-center justify-between text-caption text-primary-tint">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span><span data-design-text-token="caption">En ligne</span></span>
+          <span class="tabular-nums" data-design-text-token="caption">Sync 10:42</span>
+        </div>
+        <div class="pt-2 border-t border-sidebar-hover">
+          <p class="font-label text-label-md text-on-sidebar" data-design-text-token="label-md">Kouadio Konan</p>
+          <p class="text-caption text-primary-tint" data-design-text-token="caption">Superviseur · Guichet A</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-14 bg-surface border-b border-border px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Parc Central Plateau</span>
+          <span class="text-border">|</span>
+          <span class="text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">Lundi 14 décembre 2026</span>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-success-tint text-on-success-tint" role="status">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-caption text-caption" data-design-text-token="caption">En ligne</span>
+        </span>
+      </header>
+
+      <main class="flex-1 p-6 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-background" data-design-text-token="headline-lg">Rapports financiers et transactions</h1>
+            <p class="text-body-md text-on-background" data-design-text-token="body-md">Suivi des recettes encaissées en espèces et Mobile Money.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" class="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-surface border border-border text-on-surface hover:bg-surface-subtle font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+              <span data-design-text-token="label-md">Exporter PDF</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-surface border border-border text-on-surface hover:bg-surface-subtle font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_view</span>
+              <span data-design-text-token="label-md">Exporter Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Indicateurs financiers -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <article class="bg-surface border border-border rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-md text-secondary-text" data-design-text-token="label-md">Recettes du jour</span>
+            <span class="font-amount text-amount-md text-on-surface tabular-nums" data-design-text-token="amount-md">148 000 FCFA</span>
+            <span class="text-caption text-secondary-text tabular-nums" data-design-text-token="caption">44 transactions validées</span>
+          </article>
+          <article class="bg-surface border border-border rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-md text-secondary-text" data-design-text-token="label-md">Recettes de la semaine</span>
+            <span class="font-amount text-amount-md text-on-surface tabular-nums" data-design-text-token="amount-md">964 000 FCFA</span>
+            <span class="text-caption text-secondary-text tabular-nums" data-design-text-token="caption">Du 08/12 au 14/12/2026</span>
+          </article>
+          <article class="bg-surface border border-border rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-md text-secondary-text" data-design-text-token="label-md">Recettes du mois</span>
+            <span class="font-amount text-amount-md text-on-surface tabular-nums" data-design-text-token="amount-md">3 842 000 FCFA</span>
+            <span class="text-caption text-secondary-text tabular-nums" data-design-text-token="caption">Décembre 2026 (en cours)</span>
+          </article>
+        </section>
+
+        <!-- Répartition Espèces vs Mobile Money -->
+        <section class="bg-surface border border-border rounded-md p-5 flex flex-col gap-4">
+          <h2 class="font-headline text-section-title text-on-surface" data-design-text-token="section-title">Répartition par mode d&#39;encaissement (aujourd&#39;hui)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Espèces</span>
+                <span class="font-amount text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">84 000 FCFA (56,8 %)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-sm bg-surface-subtle overflow-hidden">
+                <div class="h-full bg-primary" style="width: 56.8%"></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mobile Money (Orange, Wave, MTN, Moov)</span>
+                <span class="font-amount text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">64 000 FCFA (43,2 %)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-sm bg-surface-subtle overflow-hidden">
+                <div class="h-full bg-action" style="width: 43.2%"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tableau des transactions -->
+        <section class="bg-surface border border-border rounded-md overflow-hidden">
+          <div class="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <input type="date" value="2026-12-14" aria-label="Date" class="h-10 px-3 rounded-md border border-border bg-surface text-body-md text-on-surface">
+              <select aria-label="Mode de paiement" class="h-10 px-3 rounded-md border border-border bg-surface text-body-md text-on-surface">
+                <option>Tous modes</option>
+                <option>Espèces</option>
+                <option>Orange Money</option>
+                <option>Wave</option>
+                <option>MTN Money</option>
+                <option>Moov Money</option>
+              </select>
+              <select aria-label="Agent" class="h-10 px-3 rounded-md border border-border bg-surface text-body-md text-on-surface">
+                <option>Tous les agents</option>
+                <option>Awa Touré</option>
+                <option>Kouadio Konan</option>
+              </select>
+            </div>
+            <span class="text-caption text-secondary-text tabular-nums" data-design-text-token="caption">44 transactions aujourd&#39;hui</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-background border-b border-border">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface"><span data-design-text-token="label-md">Référence</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface"><span data-design-text-token="label-md">Date / Heure</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface"><span data-design-text-token="label-md">Immatriculation</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface"><span data-design-text-token="label-md">Mode</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface"><span data-design-text-token="label-md">Réf. Opérateur</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface"><span data-design-text-token="label-md">Agent</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface text-right"><span data-design-text-token="label-md">Montant</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-secondary-text tabular-nums"><span data-design-text-token="mono-sm">TX-2026-4412</span></td>
+                  <td class="px-4 py-3 text-body-md text-secondary-text tabular-nums"><span data-design-text-token="body-md">14/12 10:41</span></td>
+                  <td class="px-4 py-3 font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">CI 5520 AB</span></td>
+                  <td class="px-4 py-3 text-body-md text-on-surface"><span data-design-text-token="body-md">Wave</span></td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-secondary-text"><span data-design-text-token="mono-sm">WV-9948210</span></td>
+                  <td class="px-4 py-3 text-body-md text-secondary-text"><span data-design-text-token="body-md">A. Touré</span></td>
+                  <td class="px-4 py-3 text-body-md font-semibold text-on-surface text-right tabular-nums"><span data-design-text-token="body-md">2 000 FCFA</span></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-secondary-text tabular-nums"><span data-design-text-token="mono-sm">TX-2026-4411</span></td>
+                  <td class="px-4 py-3 text-body-md text-secondary-text tabular-nums"><span data-design-text-token="body-md">14/12 10:29</span></td>
+                  <td class="px-4 py-3 font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">EF 3104 CI</span></td>
+                  <td class="px-4 py-3 text-body-md text-on-surface"><span data-design-text-token="body-md">Orange Money</span></td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-secondary-text"><span data-design-text-token="mono-sm">OM261214.1028</span></td>
+                  <td class="px-4 py-3 text-body-md text-secondary-text"><span data-design-text-token="body-md">K. Konan</span></td>
+                  <td class="px-4 py-3 text-body-md font-semibold text-on-surface text-right tabular-nums"><span data-design-text-token="body-md">4 000 FCFA</span></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-secondary-text tabular-nums"><span data-design-text-token="mono-sm">TX-2026-4410</span></td>
+                  <td class="px-4 py-3 text-body-md text-secondary-text tabular-nums"><span data-design-text-token="body-md">14/12 09:58</span></td>
+                  <td class="px-4 py-3 font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">AB 7120 CI</span></td>
+                  <td class="px-4 py-3 text-body-md text-on-surface"><span data-design-text-token="body-md">Espèces</span></td>
+                  <td class="px-4 py-3 text-body-md text-secondary-text"><span data-design-text-token="body-md">—</span></td>
+                  <td class="px-4 py-3 text-body-md text-secondary-text"><span data-design-text-token="body-md">M. Bamba</span></td>
+                  <td class="px-4 py-3 text-body-md font-semibold text-on-surface text-right tabular-nums"><span data-design-text-token="body-md">2 000 FCFA</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

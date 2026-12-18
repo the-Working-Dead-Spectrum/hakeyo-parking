@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+/* HAKEYO - Parking — Système de Design Opérationnel */
+@theme {
+  --color-primary: #19364a;
+  --color-on-primary: #ffffff;
+  --color-sidebar: #172b3a;
+  --color-on-sidebar: #ffffff;
+  --color-sidebar-hover: #223d52;
+  --color-action: #245b70;
+  --color-on-action: #ffffff;
+  --color-action-hover: #1b4859;
+  --color-background: #f5f6f8;
+  --color-on-background: #202a33;
+  --color-surface: #ffffff;
+  --color-on-surface: #202a33;
+  --color-surface-subtle: #f1f0f2;
+  --color-on-surface-subtle: #202a33;
+  --color-secondary-text: #697586;
+  --color-border: #e1e5ea;
+  --color-border-strong: #c3c7cd;
+  --color-primary-tint: #e6f2ff;
+  --color-on-primary-tint: #19364a;
+  --color-success: #23845b;
+  --color-on-success: #ffffff;
+  --color-success-tint: #e6f4ee;
+  --color-on-success-tint: #145238;
+  --color-warning: #b7791f;
+  --color-on-warning: #192027;
+  --color-warning-tint: #fef6e7;
+  --color-on-warning-tint: #7c4d0b;
+  --color-danger: #b54747;
+  --color-on-danger: #ffffff;
+  --color-danger-tint: #fdecec;
+  --color-on-danger-tint: #7a2727;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-headline: "Inter", system-ui, sans-serif;
+  --font-title: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-label: "Inter", system-ui, sans-serif;
+  --font-caption: "Inter", system-ui, sans-serif;
+  --font-amount: "Inter", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+
+  --text-amount-lg: 30px;
+  --text-amount-lg--line-height: 36px;
+  --text-amount-lg--letter-spacing: -0.5px;
+  --text-amount-md: 24px;
+  --text-amount-md--line-height: 30px;
+  --text-amount-md--letter-spacing: -0.25px;
+  --text-headline-lg: 26px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg-mobile: 22px;
+  --text-headline-lg-mobile--line-height: 28px;
+  --text-headline-lg-mobile--letter-spacing: -0.2px;
+  --text-section-title: 18px;
+  --text-section-title--line-height: 24px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-mono-md: 14px;
+  --text-mono-md--line-height: 20px;
+  --text-mono-md--letter-spacing: 0.25px;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0.25px;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-body text-on-background antialiased;
+    font-feature-settings:
+      "cv02", "cv03", "cv04", "cv11";
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Icônes Material Symbols (ligatures), comme dans les maquettes */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-family: "Material Symbols Outlined";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  word-wrap: normal;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 20;
+  user-select: none;
+}
+
+@layer components {
+  /* Cartes / panneaux : surface blanche, bordure 1px, aucun ombrage au repos */
+  .pk-card {
+    @apply rounded-md border border-border bg-surface;
+  }
+  .pk-panel {
+    @apply flex flex-col gap-4 rounded-md border border-border bg-surface p-5;
+  }
+
+  .pk-label {
+    @apply font-label text-label-md font-medium text-on-surface;
+  }
+  .pk-hint {
+    @apply text-caption text-secondary-text;
+  }
+
+  .pk-input {
+    @apply h-11 w-full rounded-md border border-border bg-surface px-3 text-body-md text-on-surface placeholder:text-secondary-text;
+    transition:
+      border-color 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+  .pk-input-sm {
+    @apply h-10 w-full rounded-md border border-border bg-surface px-3 text-body-md text-on-surface placeholder:text-secondary-text;
+    transition:
+      border-color 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+  .pk-input-lg {
+    @apply h-14 w-full rounded-md border border-border-strong bg-surface px-4 font-mono text-amount-md tracking-wider text-on-surface uppercase placeholder:font-body placeholder:text-body-md placeholder:normal-case placeholder:text-secondary-text;
+    transition:
+      border-color 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+  .pk-input-mono {
+    @apply font-mono text-mono-md uppercase placeholder:font-body placeholder:normal-case;
+  }
+  .pk-input:focus,
+  .pk-input-sm:focus,
+  .pk-input-lg:focus {
+    @apply border-action outline-none;
+    box-shadow: 0 0 0 1px var(--color-action);
+  }
+  select.pk-input,
+  select.pk-input-sm {
+    appearance: auto;
+  }
+
+  .pk-btn-primary {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-md bg-action px-4 font-label text-label-lg font-semibold whitespace-nowrap text-on-action hover:bg-action-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    transition: background-color 120ms ease-out;
+  }
+  .pk-btn-primary-sm {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-md bg-action px-4 font-label text-label-md font-semibold whitespace-nowrap text-on-action hover:bg-action-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    transition: background-color 120ms ease-out;
+  }
+  .pk-btn-outline {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 font-label text-label-lg font-semibold whitespace-nowrap text-on-surface hover:bg-surface-subtle focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    transition: background-color 120ms ease-out;
+  }
+  .pk-btn-outline-sm {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 font-label text-label-md font-medium whitespace-nowrap text-on-surface hover:bg-surface-subtle focus:ring-2 focus:ring-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    transition: background-color 120ms ease-out;
+  }
+  .pk-btn-icon {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border bg-surface text-on-surface hover:bg-surface-subtle focus:ring-2 focus:ring-primary focus:outline-none;
+  }
+
+  .pk-badge {
+    @apply inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 font-label text-caption font-medium whitespace-nowrap;
+  }
+  .pk-badge-success {
+    @apply bg-success-tint text-on-success-tint;
+  }
+  .pk-badge-warning {
+    @apply bg-warning-tint text-on-warning-tint;
+  }
+  .pk-badge-danger {
+    @apply bg-danger-tint text-on-danger-tint;
+  }
+  .pk-badge-primary {
+    @apply bg-primary-tint text-on-primary-tint;
+  }
+  .pk-badge-subtle {
+    @apply bg-surface-subtle text-on-surface-subtle;
+  }
+
+  .pk-th {
+    @apply px-4 py-3 font-label text-label-md font-medium whitespace-nowrap text-on-surface;
+  }
+  .pk-td {
+    @apply px-4 py-3 text-body-md whitespace-nowrap text-on-surface;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media print {
+  .print-hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+}

@@ -1,0 +1,12 @@
+node_modules
+dist
+.nuxt
+frontend/.nuxt
+backend/dist
+frontend/dist
+*.log
+.env
+.env.local
+*.sqlite
+*.db
+coverage
