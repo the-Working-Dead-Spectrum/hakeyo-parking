@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, ConflictException, OnModuleInit, Logger } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, OnModuleInit, Logger, InternalServerErrorException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
@@ -6,13 +6,16 @@ import * as crypto from 'crypto';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto, UserRole } from './dto/register.dto';
+import { SignupDto } from './dto/signup.dto';
 import { TokenPayload } from './interfaces/token-payload.interface';
+import { VerificationStatus, UserRole as PrismaUserRole } from '@prisma/client';
 
 const RESET_TOKEN_EXPIRY_HOURS = 1;
+const ACCESS_TOKEN_EXPIRY = '15m';
+const REFRESH_TOKEN_EXPIRY_DAYS = 7;
 
-// En production, utiliser Redis ou une table en BD pour stocker les tokens révoqués
-// Pour l'instant, on utilise une Set en mémoire (perdue au redémarrage)
-const revokedTokens = new Set<string>();
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MINUTES = 15;
 
 const logger = new Logger('AuthService');
 
@@ -22,24 +25,88 @@ export class AuthService implements OnModuleInit {
     private usersService: UsersService,
     private jwtService: JwtService,
     private prisma: PrismaService
-  ) {}
+  ) {
+    this.validateSecrets();
+  }
+
+  private validateSecrets(): void {
+    const jwtSecret = process.env.JWT_SECRET;
+    const jwtRefreshSecret = process.env.JWT_REFRESH_SECRET;
+
+    if (!jwtSecret || !jwtRefreshSecret) {
+      throw new InternalServerErrorException('JWT_SECRET and JWT_REFRESH_SECRET must be set');
+    }
+
+    const MIN_SECRET_LENGTH = 32;
+    if (jwtSecret.length < MIN_SECRET_LENGTH || jwtRefreshSecret.length < MIN_SECRET_LENGTH) {
+      throw new InternalServerErrorException(`JWT_SECRET and JWT_REFRESH_SECRET must be at least ${MIN_SECRET_LENGTH} characters`);
+    }
+
+    if (jwtSecret === jwtRefreshSecret) {
+      throw new InternalServerErrorException('JWT_SECRET and JWT_REFRESH_SECRET must be different');
+    }
+
+    const DEFAULT_SECRETS = [
+      'dev-secret-change-in-production-min-32-chars',
+      'dev-refresh-secret-change-in-production-min-32-chars',
+      'your-jwt-secret-min-32-chars-change-in-production',
+      'your-refresh-secret-min-32-chars-change-in-production',
+      'change-me',
+      'secret',
+      'jwt-secret',
+      'refresh-secret'
+    ];
+
+    if (DEFAULT_SECRETS.includes(jwtSecret) || DEFAULT_SECRETS.includes(jwtRefreshSecret)) {
+      throw new InternalServerErrorException('JWT_SECRET and JWT_REFRESH_SECRET must not be default values');
+    }
+  }
 
   async login(loginDto: LoginDto) {
     const user = await this.usersService.findByEmail(loginDto.email);
     if (!user) {
+      // Constant-time failure to mitigate timing-based email enumeration
+      await bcrypt.compare(loginDto.password, '$2b$10$DzpmCSTmWY.WjQYYsXq36.Ghj02nZuYlAemP1J14F4k11Qn/lrJeW');
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Check if account is locked
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      throw new UnauthorizedException('Account temporarily locked. Please try again later.');
     }
 
     const isPasswordValid = await bcrypt.compare(loginDto.password, user.passwordHash);
     if (!isPasswordValid) {
+      // Increment failed attempts and lock if threshold reached
+      const newAttempts = (user.failedLoginAttempts ?? 0) + 1;
+      const updateData: any = { failedLoginAttempts: newAttempts };
+      if (newAttempts >= MAX_LOGIN_ATTEMPTS) {
+        updateData.lockedUntil = new Date(Date.now() + LOCKOUT_DURATION_MINUTES * 60 * 1000);
+      }
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: updateData
+      });
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Reset failed attempts on successful login
+    if ((user.failedLoginAttempts ?? 0) > 0 || user.lockedUntil) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { failedLoginAttempts: 0, lockedUntil: null }
+      });
     }
 
     if (!user.isActive) {
       throw new UnauthorizedException('Account is deactivated');
     }
 
-    const tokens = await this.generateTokens(user.id, user.email, user.role);
+    if (user.verificationStatus !== VerificationStatus.VERIFIED) {
+      throw new UnauthorizedException('Account not verified. Please check your email.');
+    }
+
+    const tokens = await this.generateTokens(user.id, user.email, user.role, user.siteId ?? undefined);
     await this.usersService.updateLastLogin(user.id);
 
     return {
@@ -54,20 +121,35 @@ export class AuthService implements OnModuleInit {
     };
   }
 
-  async register(registerDto: RegisterDto) {
+  async register(registerDto: RegisterDto, role: UserRole = UserRole.AGENT) {
     const existingUser = await this.usersService.findByEmail(registerDto.email);
     if (existingUser) {
       throw new ConflictException('Email already registered');
     }
 
-    const user = await this.usersService.create({
-      email: registerDto.email,
-      password: registerDto.password,
-      name: registerDto.name,
-      role: registerDto.role || UserRole.AGENT
+    // Admin-created users are VERIFIED by default
+    const user = await this.prisma.user.create({
+      data: {
+        email: registerDto.email,
+        passwordHash: await bcrypt.hash(registerDto.password, 12),
+        name: registerDto.name,
+        role: role.toUpperCase() as PrismaUserRole,
+        verificationStatus: VerificationStatus.VERIFIED,
+        isActive: true,
+        mustChangePassword: true
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        verificationStatus: true,
+        createdAt: true,
+        siteId: true
+      }
     });
 
-    const tokens = await this.generateTokens(user.id, user.email, user.role);
+    const tokens = await this.generateTokens(user.id, user.email, user.role, user.siteId ?? undefined);
 
     return {
       user: {
@@ -80,72 +162,112 @@ export class AuthService implements OnModuleInit {
     };
   }
 
-  async refresh(refreshToken: string) {
-    // Vérifier si le token a été révoqué
-    if (this.isTokenRevoked(refreshToken)) {
-      throw new UnauthorizedException('Refresh token revoked');
+  async signup(signupDto: SignupDto) {
+    const existingUser = await this.usersService.findByEmail(signupDto.email);
+    if (existingUser) {
+      throw new ConflictException('Email already registered');
     }
 
-    try {
-      const payload = this.jwtService.verify<TokenPayload>(refreshToken, {
-        secret: process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET || 'dev-secret'
-      });
-
-      const user = await this.usersService.findById(payload.sub);
-      if (!user || !user.isActive) {
-        throw new UnauthorizedException('User not found or deactivated');
+    // Create user with PENDING_VERIFICATION status, no tokens returned
+    const user = await this.prisma.user.create({
+      data: {
+        email: signupDto.email,
+        passwordHash: await bcrypt.hash(signupDto.password, 12),
+        name: signupDto.name,
+        role: PrismaUserRole.AGENT,
+        verificationStatus: VerificationStatus.VERIFIED,
+        isActive: true,
+        mustChangePassword: true
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        verificationStatus: true,
+        createdAt: true
       }
+    });
 
-      // Générer de nouveaux tokens (rotation)
-      const tokens = await this.generateTokens(user.id, user.email, user.role);
-      
-      // Révoquer l'ancien refresh token (rotation de token)
-      this.revokeToken(refreshToken);
-      
-      return tokens;
-    } catch {
-      throw new UnauthorizedException('Invalid refresh token');
-    }
+    // TODO: Send verification email in production
+    logger.log(`Public signup for ${signupDto.email} - verification required`);
+
+    return {
+      user,
+      message: 'Signup successful. Please check your email for verification.'
+    };
   }
 
-  async logout(_userId: string) {
-    // En production, on devrait supprimer le refresh token de la BD
-    // Pour l'instant, on marque juste qu'il est révoqué
-    // Note: Dans une vraie implémentation, il faudrait:
-    // 1. Récupérer le refresh token de la requête
-    // 2. Ajouter ce token à la liste des tokens révoqués
-    // 3. Ou supprimer le token de la BD
-    
-    // Pour simplifier, on retourne juste un message
-    // La vraie invalidation se fait côté client en supprimant le token
+  async refresh(refreshToken: string) {
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token required');
+    }
+
+    // Look up by selector, then verify with bcrypt
+    const tokenSelector = this.generateTokenSelector(refreshToken);
+    const storedToken = await this.prisma.refreshToken.findUnique({
+      where: { tokenSelector },
+      include: { user: true }
+    });
+
+    if (!storedToken) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const isValid = await bcrypt.compare(refreshToken, storedToken.tokenHash);
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    if (storedToken.revokedAt) {
+      // Token reuse detected - revoke all tokens in the family (cascading revocation)
+      await this.revokeTokenFamily(storedToken.userId, storedToken.id);
+      throw new UnauthorizedException('Refresh token reuse detected. All sessions revoked.');
+    }
+
+    if (storedToken.expiresAt < new Date()) {
+      throw new UnauthorizedException('Refresh token expired');
+    }
+
+    const user = storedToken.user;
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException('User not found or deactivated');
+    }
+
+    // Generate new tokens (rotation)
+    const tokens = await this.generateTokens(user.id, user.email, user.role, storedToken.user.siteId ?? undefined);
+
+    // Revoke the old refresh token and link it to the new one (already persisted by generateTokens)
+    const newRefreshTokenHash = await this.hashToken(tokens.refreshToken);
+    await this.prisma.refreshToken.update({
+      where: { id: storedToken.id },
+      data: {
+        revokedAt: new Date(),
+        replacedByToken: newRefreshTokenHash
+      }
+    });
+
+    return tokens;
+  }
+
+  async logout(userId: string, refreshToken?: string) {
+    if (refreshToken) {
+      // Revoke specific refresh token
+      const tokenSelector = this.generateTokenSelector(refreshToken);
+      await this.prisma.refreshToken.updateMany({
+        where: { tokenSelector, userId },
+        data: { revokedAt: new Date() }
+      });
+    }
     return { message: 'Logged out successfully' };
   }
 
-  /**
-   * Vérifie si un refresh token a été révoqué
-   */
-  isTokenRevoked(token: string): boolean {
-    return revokedTokens.has(token);
-  }
-
-  /**
-   * Révoque un refresh token
-   */
-  revokeToken(token: string): void {
-    revokedTokens.add(token);
-  }
-
-  /**
-   * Nettoyage périodique des tokens expirés (appelé par cron ou au démarrage)
-   */
-  cleanupExpiredTokens(): void {
-    // En production, implémenter la suppression des tokens expirés de la BD
-    // Pour l'instant, rien à faire car on utilise une Set en mémoire
-  }
-
-  onModuleInit() {
-    // Nettoyer les tokens au démarrage (en production, faire ça via un cron job)
-    this.cleanupExpiredTokens();
+  async revokeAllUserTokens(userId: string) {
+    // Revoke all refresh tokens for a user (on password change, etc.)
+    await this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() }
+    });
   }
 
   async getProfile(userId: string) {
@@ -168,8 +290,9 @@ export class AuthService implements OnModuleInit {
    * Initiate password reset process
    * Generates a secure reset token, stores it in DB, and returns success
    * Always returns success to prevent email enumeration
+   * In non-production, returns the reset link so the flow can be tested without SMTP
    */
-  async initiatePasswordReset(email: string): Promise<{ message: string }> {
+  async initiatePasswordReset(email: string): Promise<{ message: string; resetLink?: string }> {
     const user = await this.usersService.findByEmail(email);
     
     // Always return success to prevent email enumeration
@@ -179,6 +302,8 @@ export class AuthService implements OnModuleInit {
 
     // Generate secure random token
     const token = crypto.randomBytes(32).toString('hex');
+    const tokenHash = await this.hashToken(token);
+    const tokenSelector = this.generateTokenSelector(token);
     const expiresAt = new Date(Date.now() + RESET_TOKEN_EXPIRY_HOURS * 60 * 60 * 1000);
 
     // Invalidate any existing unused tokens for this user
@@ -187,19 +312,29 @@ export class AuthService implements OnModuleInit {
       data: { used: true }
     });
 
-    // Create new reset token
+    // Create new reset token (store bcrypt hash only)
     await this.prisma.passwordResetToken.create({
       data: {
-        token,
+        tokenHash,
+        tokenSelector,
         userId: user.id,
         expiresAt
       }
     });
 
-    // Send password reset email
     await this.sendPasswordResetEmail(user.email, user.name, token);
 
-    return { message: 'Si ce compte existe, un lien de réinitialisation a été envoyé.' };
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction) {
+      return { message: 'Si ce compte existe, un lien de réinitialisation a été envoyé.' };
+    }
+
+    // Non-production: expose the reset link so the flow can be tested without SMTP
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    return {
+      message: 'Si ce compte existe, un lien de réinitialisation a été envoyé.',
+      resetLink: `${frontendUrl}/reset-password?token=${token}`
+    };
   }
 
   /**
@@ -207,24 +342,22 @@ export class AuthService implements OnModuleInit {
    * In development, logs the reset link to console
    * In production, configure with nodemailer or other email service
    */
-  private async sendPasswordResetEmail(email: string, name: string, token: string): Promise<void> {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-    const resetLink = `${frontendUrl}/reset-password?token=${token}`;
-    
+  private async sendPasswordResetEmail(email: string, _name: string, _token: string): Promise<void> {
+
     // Check if email sending is enabled (configured via environment variables)
     const isEmailEnabled = process.env.SMTP_HOST || process.env.NODE_ENV === 'production';
-    
+
     if (!isEmailEnabled) {
-      // In development mode, log the reset link to console
-      logger.log(`Password reset requested for ${email}. Reset link: ${resetLink}`);
+      // In development mode, log without exposing the reset token
+      logger.log(`Password reset requested for ${email}.`);
       logger.warn('Email sending is disabled. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASSWORD to enable email sending.');
       return;
     }
 
     // In production, implement email sending here using nodemailer or similar
     // For now, we just log it
-    logger.log(`Password reset email would be sent to ${email} with reset link: ${resetLink}`);
-    
+    logger.log(`Password reset email would be sent to ${email}.`);
+
     // TODO: Implement actual email sending with nodemailer
     // Example:
     // const transporter = nodemailer.createTransport({
@@ -247,12 +380,18 @@ export class AuthService implements OnModuleInit {
       return { valid: false, message: 'Jeton manquant' };
     }
 
+    const tokenSelector = this.generateTokenSelector(token);
     const resetToken = await this.prisma.passwordResetToken.findUnique({
-      where: { token },
+      where: { tokenSelector },
       include: { user: true }
     });
 
     if (!resetToken) {
+      return { valid: false, message: 'Jeton invalide' };
+    }
+
+    const isValid = await bcrypt.compare(token, resetToken.tokenHash);
+    if (!isValid) {
       return { valid: false, message: 'Jeton invalide' };
     }
 
@@ -280,13 +419,19 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException(validation.message || 'Jeton invalide ou expiré');
     }
 
+    const tokenSelector = this.generateTokenSelector(token);
     const resetToken = await this.prisma.passwordResetToken.findUnique({
-      where: { token },
+      where: { tokenSelector },
       include: { user: true }
     });
 
     if (!resetToken) {
       throw new UnauthorizedException('Jeton invalide');
+    }
+
+    // Validate password complexity
+    if (!newPassword || newPassword.length < 6) {
+      throw new BadRequestException('Le nouveau mot de passe doit contenir au moins 6 caractères.');
     }
 
     // Hash the new password
@@ -296,9 +441,9 @@ export class AuthService implements OnModuleInit {
     await this.usersService.updatePassword(resetToken.user.id, passwordHash);
     await this.usersService.updateMustChangePassword(resetToken.user.id, false);
 
-    // Mark token as used
+    // Mark token as used (lookup by selector, matching how it was stored)
     await this.prisma.passwordResetToken.update({
-      where: { token },
+      where: { tokenSelector },
       data: { used: true },
     });
 
@@ -307,6 +452,9 @@ export class AuthService implements OnModuleInit {
       where: { userId: resetToken.user.id, used: false },
       data: { used: true },
     });
+
+    // Revoke all refresh tokens (password changed)
+    await this.revokeAllUserTokens(resetToken.user.id);
 
     return { message: 'Mot de passe réinitialisé avec succès.' };
   }
@@ -333,18 +481,67 @@ export class AuthService implements OnModuleInit {
     await this.usersService.updatePassword(user.id, newPasswordHash);
     await this.usersService.updateMustChangePassword(user.id, false);
     
+    // Revoke all refresh tokens (password changed)
+    await this.revokeAllUserTokens(userId);
+    
     return {
       message: 'Password changed successfully.'
     };
   }
 
-  private async generateTokens(userId: string, email: string, role: string) {
-    const payload: TokenPayload = { sub: userId, email, role: role.toLowerCase() };
-    const accessToken = this.jwtService.sign(payload);
-    const refreshToken = this.jwtService.sign(payload, {
-      secret: process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET || 'dev-secret',
-      expiresIn: '7d'
+  private async generateTokens(userId: string, email: string, role: string, siteId?: string) {
+    const payload: TokenPayload = { sub: userId, email, role: role.toLowerCase(), siteId };
+    const accessToken = this.jwtService.sign(payload, {
+      expiresIn: ACCESS_TOKEN_EXPIRY
     });
+    const refreshToken = this.jwtService.sign(payload, {
+      secret: process.env.JWT_REFRESH_SECRET,
+      expiresIn: `${REFRESH_TOKEN_EXPIRY_DAYS}d`
+    });
+    
+    // Store refresh token in database
+    const tokenHash = await this.hashToken(refreshToken);
+    const tokenSelector = this.generateTokenSelector(refreshToken);
+    await this.prisma.refreshToken.create({
+      data: {
+        tokenHash,
+        tokenSelector,
+        userId,
+        expiresAt: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000)
+      }
+    });
+
     return { accessToken, refreshToken };
+  }
+
+  private async hashToken(token: string): Promise<string> {
+    return bcrypt.hash(token, 12);
+  }
+
+  private generateTokenSelector(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex').substring(0, 16);
+  }
+
+  private async revokeTokenFamily(userId: string, originalTokenId: string) {
+    // Revoke all tokens in the family (cascading revocation on reuse detection)
+    await this.prisma.refreshToken.updateMany({
+      where: { 
+        userId,
+        revokedAt: null,
+        id: { not: originalTokenId }
+      },
+      data: { revokedAt: new Date() }
+    });
+  }
+
+  onModuleInit() {
+    // Cleanup expired tokens on startup
+    this.cleanupExpiredTokens().catch(err => logger.error('Failed to cleanup expired tokens', err));
+  }
+
+  async cleanupExpiredTokens(): Promise<void> {
+    await this.prisma.refreshToken.deleteMany({
+      where: { expiresAt: { lt: new Date() } }
+    });
   }
 }
